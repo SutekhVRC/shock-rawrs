@@ -7,10 +7,7 @@ fn add_network() {
     let mut handle = PiShockSerialHandle::new("/dev/ttyUSB0").unwrap();
 
     let res_data = handle
-        .send_command(PiShockCommand::AddNetwork {
-            ssid: "Fakessid".to_string(),
-            password: "Fakepwd".to_string(),
-        })
+        .send_command(PiShockCommand::add_network("Fakessid", "Fakepwd"))
         .unwrap();
 
     if let PiShockSerialCommandResponse::Data(res) = res_data {

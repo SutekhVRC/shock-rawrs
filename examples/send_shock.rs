@@ -12,7 +12,7 @@ fn send_shock() {
         intensity: 10,
     };
     let res_data = handle
-        .send_command(PiShockCommand::Operate { op: op_params })
+        .send_command(PiShockCommand::operate(op_params))
         .unwrap();
 
     if let PiShockSerialCommandResponse::Data(res) = res_data {

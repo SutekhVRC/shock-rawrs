@@ -7,9 +7,7 @@ fn remove_network() {
     let mut handle = PiShockSerialHandle::new("/dev/ttyUSB0").unwrap();
 
     let res_data = handle
-        .send_command(PiShockCommand::RemoveNetwork {
-            ssid: "PiShock".to_string(),
-        })
+        .send_command(PiShockCommand::remove_network("PiShock"))
         .unwrap();
 
     if let PiShockSerialCommandResponse::Data(res) = res_data {

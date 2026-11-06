@@ -75,9 +75,7 @@ impl PiShockSerialHandle {
             match self.send_command(PiShockCommand::Info) {
                 Ok(res) => {
                     if let PiShockSerialCommandResponse::Data(res) = res {
-                        if let Ok(_) = serde_json::from_str::<serde_json::Value>(res.as_str()) {
-                            return true;
-                        }
+                        return serde_json::from_str::<serde_json::Value>(res.as_str()).is_ok();
                     }
                 }
                 Err(_) => (),
