@@ -25,8 +25,14 @@ pub enum PiShockSerialCommandResponse {
 impl fmt::Display for PiShockSerialCommandResponse {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if let Self::Data(res) = self {
-            let j: Value = serde_json::from_str(res.as_str()).unwrap();
-            write!(f, "{}", serde_json::to_string_pretty(&j).unwrap())
+            // Pretty-printed if it's JSON, as received otherwise
+            match serde_json::from_str::<Value>(res.as_str())
+                .ok()
+                .and_then(|j| serde_json::to_string_pretty(&j).ok())
+            {
+                Some(pretty) => write!(f, "{pretty}"),
+                None => write!(f, "{res}"),
+            }
         } else {
             write!(f, "None")
         }
@@ -92,7 +98,7 @@ impl PiShockSerialHandle {
         }
         match port_list
             .iter()
-            .find(|p| p.as_path().to_str().unwrap() == find_port)
+            .find(|p| p.as_path().to_str() == Some(find_port))
         {
             Some(fp) => fp,
             None => return Err(SerialHandleErr("Specified port was not found!")),
@@ -172,11 +178,17 @@ impl PiShockSerialHandle {
             PiShockCommand::TempConnectNetwork { .. } => ps_cmd.get_cmd_string(),
         };
 
-        self.device_connection
+        // A hub unplugged mid-command is an error, not a panic
+        if self
+            .device_connection
             .write_all(cmd_data.as_bytes())
-            .unwrap();
-
-        self.device_connection.flush().unwrap();
+            .is_err()
+        {
+            return Err(SerialSendErr("Failed to write to the serial device!"));
+        }
+        if self.device_connection.flush().is_err() {
+            return Err(SerialSendErr("Failed to flush the serial device!"));
+        }
 
         if !ps_cmd.expect_response() {
             return Ok(PiShockSerialCommandResponse::None);
