@@ -1,9 +1,9 @@
 mod serial_tests {
 
-    use crate::handle::serial::commands::{PiShockCommand, PiShockOperationParams};
+    use crate::pishock::commands::{PiShockCommand, PiShockOperationParams};
 
     #[cfg(feature = "dynamic-tests")]
-    use crate::handle::serial::{PiShockSerialCommandResponse, PiShockSerialHandle};
+    use crate::pishock::{PiShockSerialCommandResponse, PiShockSerialHandle};
     #[test]
     #[cfg(feature = "dynamic-tests")]
     fn connect_serial() {
@@ -107,5 +107,14 @@ mod serial_tests {
             r#"{"cmd":"operate","value":{"id":1337,"op":"end","duration":0}}"#.to_string();
         assert_str.push_str("\r\n");
         assert_eq!(json_serd, assert_str);
+    }
+
+    #[test]
+    fn test_parse_terminalinfo_response() {
+        use crate::pishock::serial::parse_cmd_response;
+        let raw = b"boot noise\r\nTERMINALINFO: {\"version\":\"x\"}\r\nmore\0\0".to_vec();
+        assert_eq!(parse_cmd_response(raw).unwrap(), r#"{"version":"x"}"#);
+        assert!(parse_cmd_response(b"no reply here\r\n".to_vec()).is_err());
+        assert!(parse_cmd_response(b"TERMINALINFO: {} no line end".to_vec()).is_err());
     }
 }
