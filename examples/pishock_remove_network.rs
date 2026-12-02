@@ -1,11 +1,14 @@
-use pishock_rawrs::handle::serial::{
+use serde_json::Value;
+use shock_rawrs::pishock::{
     PiShockSerialCommandResponse, PiShockSerialHandle, commands::PiShockCommand,
 };
-use serde_json::Value;
 
-fn get_info() {
+fn remove_network() {
     let mut handle = PiShockSerialHandle::new("/dev/ttyUSB0").unwrap();
-    let res_data = handle.send_command(PiShockCommand::info()).unwrap();
+
+    let res_data = handle
+        .send_command(PiShockCommand::remove_network("PiShock"))
+        .unwrap();
 
     if let PiShockSerialCommandResponse::Data(res) = res_data {
         let j: Value = serde_json::from_str(res.as_str()).unwrap();
@@ -14,5 +17,5 @@ fn get_info() {
 }
 
 fn main() {
-    get_info();
+    remove_network();
 }

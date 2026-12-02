@@ -1,4 +1,4 @@
-use crate::handle::serial::model::{
+use crate::pishock::model::{
     AddNetworkValueModel, PiShockCommandModel, PiShockOperateCommandModel, RemoveNetworkValueModel,
     TempConnectNetworkValueModel,
 };

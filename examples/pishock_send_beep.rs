@@ -1,15 +1,14 @@
-use pishock_rawrs::handle::serial::{
+use serde_json::Value;
+use shock_rawrs::pishock::{
     PiShockSerialCommandResponse, PiShockSerialHandle,
     commands::{PiShockCommand, PiShockOperationParams},
 };
-use serde_json::Value;
 
-fn send_vibrate() {
+fn send_beep() {
     let mut handle = PiShockSerialHandle::new("/dev/ttyUSB0").unwrap();
-    let op_params = PiShockOperationParams::Vibrate {
+    let op_params = PiShockOperationParams::Beep {
         id: 1337,
-        duration: 1000,
-        intensity: 100,
+        duration: 5000,
     };
     let res_data = handle
         .send_command(PiShockCommand::operate(op_params))
@@ -22,5 +21,5 @@ fn send_vibrate() {
 }
 
 fn main() {
-    send_vibrate();
+    send_beep();
 }

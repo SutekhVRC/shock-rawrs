@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::handle::serial::commands::{PiShockCommand, PiShockOperationParams};
+use crate::pishock::commands::{PiShockCommand, PiShockOperationParams};
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(untagged)]

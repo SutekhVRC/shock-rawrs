@@ -1,13 +1,13 @@
-use pishock_rawrs::handle::serial::{
+use serde_json::Value;
+use shock_rawrs::pishock::{
     PiShockSerialCommandResponse, PiShockSerialHandle, commands::PiShockCommand,
 };
-use serde_json::Value;
 
-fn remove_network() {
+fn add_network() {
     let mut handle = PiShockSerialHandle::new("/dev/ttyUSB0").unwrap();
 
     let res_data = handle
-        .send_command(PiShockCommand::remove_network("PiShock"))
+        .send_command(PiShockCommand::add_network("Fakessid", "Fakepwd"))
         .unwrap();
 
     if let PiShockSerialCommandResponse::Data(res) = res_data {
@@ -17,5 +17,5 @@ fn remove_network() {
 }
 
 fn main() {
-    remove_network();
+    add_network();
 }

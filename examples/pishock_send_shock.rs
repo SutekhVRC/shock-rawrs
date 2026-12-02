@@ -1,8 +1,8 @@
-use pishock_rawrs::handle::serial::{
+use serde_json::Value;
+use shock_rawrs::pishock::{
     PiShockSerialCommandResponse, PiShockSerialHandle,
     commands::{PiShockCommand, PiShockOperationParams},
 };
-use serde_json::Value;
 
 fn send_shock() {
     let mut handle = PiShockSerialHandle::new("/dev/ttyUSB0").unwrap();
